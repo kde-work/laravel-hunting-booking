@@ -153,8 +153,3 @@ php artisan test tests/Unit/CreateBookingServiceTest.php
 - **I** - Interfaces разделены (GuideRepository, BookingRepository - при необходимости)
 - **D** - Dependency Injection через конструктор, сервис-контейнер
 
-## Примечания
-
-- Используется встроенная Eloquent валидация и структура
-- Domain layer минимизирован для экономии времени (1-2 часа)
-- Tests используют русские имена людей для реалистичности
