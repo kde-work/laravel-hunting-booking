@@ -116,7 +116,7 @@ class BookingApiTest extends TestCase
 
         $response = $this->postJson('/api/bookings', $payload);
 
-        $response->assertStatus(400)
+        $response->assertStatus(422)
             ->assertJsonPath('message', 'Максимум 10 участников');
     }
 
