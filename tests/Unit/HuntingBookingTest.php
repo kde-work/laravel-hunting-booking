@@ -2,12 +2,15 @@
 
 namespace Tests\Unit;
 
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 use App\Domain\Hunting\ValueObjects\Participants;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 // Unit тесты для Participants Value Object
 class HuntingBookingTest extends TestCase
 {
+    use RefreshDatabase;
+
     // Валидные количества участников должны создаваться без ошибок
     public function test_participants_value_object_accepts_valid_count(): void
     {
