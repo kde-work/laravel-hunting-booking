@@ -36,9 +36,9 @@ class GuideApiTest extends TestCase
         $response = $this->getJson('/api/guides');
 
         $response->assertStatus(200)
-            ->assertJsonCount(2)
-            ->assertJsonPath('0.name', 'Владимир Охотовед')
-            ->assertJsonPath('1.name', 'Дмитрий Егерь')
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.name', 'Владимир Охотовед')
+            ->assertJsonPath('data.1.name', 'Дмитрий Егерь')
             ->assertJsonMissing(['name' => 'Анатолий Отдыхающий']);
     }
 
@@ -66,9 +66,9 @@ class GuideApiTest extends TestCase
         $response = $this->getJson('/api/guides?min_experience=5');
 
         $response->assertStatus(200)
-            ->assertJsonCount(2)
-            ->assertJsonPath('0.experience_years', 8)
-            ->assertJsonPath('1.experience_years', 15)
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.experience_years', 8)
+            ->assertJsonPath('data.1.experience_years', 15)
             ->assertJsonMissing(['experience_years' => 2]);
     }
 
@@ -83,6 +83,6 @@ class GuideApiTest extends TestCase
         $response = $this->getJson('/api/guides');
 
         $response->assertStatus(200)
-            ->assertJsonCount(0);
+            ->assertJsonCount(0, 'data');
     }
 }
