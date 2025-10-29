@@ -1,61 +1,160 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Hunting Tours Booking Module
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Минимальный Laravel-модуль для бронирования охотничьих туров с приложением DDD, чистой архитектуры и SOLID принципов.
 
-## About Laravel
+## Архитектура
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Модуль реализует гибридный подход с применением:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Domain Layer** - бизнес-логика (Value Objects, Exceptions)
+- **Application Layer** - Use Cases (CreateBookingService)
+- **Presentation Layer** - Controllers, Requests, Resources
+- **Persistence Layer** - Models, Factories, Migrations
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Структура каталогов
 
-## Learning Laravel
+```
+app/
+├── Domain/Hunting/           # Бизнес-логика
+│   ├── ValueObjects/         # Participants (инварианты)
+│   └── Exceptions/           # Domain-специфичные исключения
+├── Application/Hunting/      # Application Services (Use Cases)
+├── Http/
+│   ├── Controllers/          # BookingController, GuideController
+│   ├── Requests/             # Form Requests (валидация)
+│   └── Resources/            # API Resources (формат ответов)
+├── Models/                   # Eloquent Models
+database/
+├── migrations/               # Таблицы guides, hunting_bookings
+└── factories/                # Model Factories
+tests/
+├── Feature/                  # API Feature тесты
+└── Unit/                     # Доменные Unit тесты
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Особенности
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+✅ **PHP 8** - строгая типизация, конструктор свойств
+✅ **DDD** - Value Objects, Domain Exceptions  
+✅ **Clean Architecture** - разделение слоёв ответственности
+✅ **SOLID** - Single Responsibility, Open/Closed, Dependency Injection
+✅ **Тесты** - Unit + Feature с русскими данными
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## API Endpoints
 
-## Laravel Sponsors
+### GET /api/guides
+Получить список активных гидов с опциональной фильтрацией.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+**Query Parameters:**
+- `min_experience` (optional) - минимальный опыт в годах
 
-### Premium Partners
+**Response (200):**
+```json
+[
+  {
+    "id": 1,
+    "name": "Иван Охотник",
+    "experience_years": 5,
+    "is_active": true
+  }
+]
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### POST /api/bookings
+Создать новое бронирование охотничьего тура.
 
-## Contributing
+**Request Body:**
+```json
+{
+  "tour_name": "Охота на медведя",
+  "hunter_name": "Петр Стрелок",
+  "guide_id": 1,
+  "date": "2025-11-15",
+  "participants_count": 3
+}
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**Response (201):**
+```json
+{
+  "id": 1,
+  "tour_name": "Охота на медведя",
+  "hunter_name": "Петр Стрелок",
+  "guide": { "id": 1, "name": "Иван Охотник", ... },
+  "date": "2025-11-15",
+  "participants_count": 3,
+  "created_at": "2025-10-29T12:00:00Z"
+}
+```
 
-## Code of Conduct
+**Error Responses:**
+- `400` - Invalid participants_count (> 10)
+- `409` - Guide уже забронирован на эту дату
+- `422` - Guide не найден, неактивен или невалидные данные
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Бизнес-правила
 
-## Security Vulnerabilities
+1. **Максимум участников** - не более 10 человек на тур (Value Object `Participants`)
+2. **Уникальность гида** - у гида не может быть 2+ бронирований на одну дату
+3. **Активность гида** - можно забронировать только активного гида
+4. **Валидность даты** - дата бронирования должна быть не раньше сегодня
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Миграции и Модели
 
-## License
+### Table: guides
+- `id` (PK)
+- `name` (string)
+- `experience_years` (tinyint unsigned)
+- `is_active` (boolean, default: true)
+- `timestamps`
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Table: hunting_bookings
+- `id` (PK)
+- `tour_name` (string)
+- `hunter_name` (string)
+- `guide_id` (FK → guides, onDelete: restrict)
+- `date` (date)
+- `participants_count` (tinyint unsigned)
+- `timestamps`
+- **Unique constraint**: `(guide_id, date)`
+
+### Models
+- `App\Models\Guide` - отношение hasMany с HuntingBooking
+- `App\Models\HuntingBooking` - отношение belongsTo с Guide
+
+## Запуск тестов
+
+```bash
+php artisan test
+php artisan test tests/Feature/BookingApiTest.php
+php artisan test tests/Unit/CreateBookingServiceTest.php
+```
+
+## Интеграция в BookingCore
+
+Для встраивания в ядро BookingCore:
+
+1. **Отделить модуль** в отдельный пакет Laravel Package
+2. **Event-based интеграция**:
+   - При создании бронирования диспатчить `BookingCreated` event
+   - Слушать события из других модулей (оплата, уведомления)
+3. **Shared Domain**:
+   - Использовать общий `BookedResource` интерфейс
+   - Кэшировать доступность гидов в Redis
+4. **API Gateway**:
+   - Фасад с единой точкой входа для всех модулей
+   - Версионирование (/api/v1/, /api/v2/)
+
+## SOLID принципы в коде
+
+- **S** - `CreateBookingService` отвечает только за создание, валидацию правил
+- **O** - Controllers открыты для расширения (новые Rules), закрыты для изменений
+- **L** - Models соответствуют Eloquent контракту, Resources - JsonResource
+- **I** - Interfaces разделены (GuideRepository, BookingRepository - при необходимости)
+- **D** - Dependency Injection через конструктор, сервис-контейнер
+
+## Примечания
+
+- Используется встроенная Eloquent валидация и структура
+- Domain layer минимизирован для экономии времени (1-2 часа)
+- Tests используют русские имена людей для реалистичности
